@@ -299,7 +299,7 @@ The build log is in [docs/KIRO_LOG.md](docs/KIRO_LOG.md).
 - [x] Nightly Tonight refresh with GitHub Actions (10:00 UTC), which commits the new data and redeploys
 - [ ] Puzzle 5: *Is it chance?*
 
-## Honest caveats
+##  Gaps
 
 The costume is spooky; the data is not.
 
