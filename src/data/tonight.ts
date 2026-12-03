@@ -24,8 +24,10 @@ export function meltSpread(seasons: Record<SeasonKey, SeasonData>): Spread | nul
   return { q1: q(0.25), median: q(0.5), q3: q(0.75), n: m.length };
 }
 
-/** The year of Tonight's scars (from `points_through`). */
-export const tonightYear = (t: TonightFile) => Number(t.pointsThrough.slice(0, 4));
+/** The year of Tonight's scars, from `points_through`: that year from May 1 on, else the year before (as the
+ *  pipeline's scar_year), so in January Tonight still speaks of the fires of the year just ended. */
+export const scarYearOf = (iso: string) => Number(iso.slice(0, 4)) - (iso.slice(5, 10) < '05-01' ? 1 : 0);
+export const tonightYear = (t: TonightFile) => scarYearOf(t.pointsThrough);
 
 export interface WakeView { window: string | null; pace: string; nights: string | null; month: string | null }
 

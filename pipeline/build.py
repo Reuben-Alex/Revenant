@@ -18,6 +18,7 @@ from .config import (
     CLUSTER_DAYS,
     CREDIT,
     FIRE_SEASON,
+    scar_year,
     GRID_H,
     GRID_W,
     KEYFRAME_DAYS,
@@ -237,11 +238,12 @@ def assemble_tonight(
         raise BuildError("Tonight: no FIRMS points at all; nothing published")
     clean, counts = clean_with_counts(raw_points, recurring)
     (m0, d0), (m1, d1) = FIRE_SEASON
-    season = [p for p in clean if date(today.year, m0, d0) <= p.acq_date <= date(today.year, m1, d1)]
-    all_scars = hull_scars(season, today.year)
+    year = scar_year(today)
+    season = [p for p in clean if date(year, m0, d0) <= p.acq_date <= date(year, m1, d1)]
+    all_scars = hull_scars(season, year)
     graves = top_graves(all_scars)
     if not graves:
-        raise BuildError(f"Tonight: no {today.year} fire-season detections to build scars from")
+        raise BuildError(f"Tonight: no {year} fire-season detections to build scars from")
 
     pts = points_3978(clean)
     lo, hi = _late_window(today)
@@ -287,7 +289,7 @@ def assemble_tonight(
 def tonight_points(firms: Firms, today: date) -> tuple[list[Point], list[str]]:
     """Current year from May 1 to yesterday: SP up to the SP end date, then NRT (Requirement 1.1)."""
     avail = firms.availability()
-    first, last = date(today.year, *FIRE_SEASON[0]), today - timedelta(days=1)
+    first, last = date(scar_year(today), *FIRE_SEASON[0]), today - timedelta(days=1)
     sp_end = min(avail[s][1] for s in SP_SOURCES if s in avail)
     pts: list[Point] = []
     used: list[str] = []
@@ -348,9 +350,10 @@ def tonight_frame(gibs: Gibs, today: date, layers: dict = LAYERS["tonight"]) -> 
 
 
 def build_tonight(src: Sources, today: date, as_of: str, previous_frame_date: str | None, log=print) -> TonightBuild:
-    log(f"[tonight] recurring cells from SP {today.year - RECUR_YEARS}-{today.year - 1}")
-    recurring = recurring_cells_for(src.firms, today.year)
-    log(f"[tonight] {len(recurring)} recurring cells; FIRMS points {today.year}-05-01..{today - timedelta(days=1)}")
+    year = scar_year(today)
+    log(f"[tonight] recurring cells from SP {year - RECUR_YEARS}-{year - 1}")
+    recurring = recurring_cells_for(src.firms, year)
+    log(f"[tonight] {len(recurring)} recurring cells; FIRMS points {year}-05-01..{today - timedelta(days=1)}")
     raw, used = tonight_points(src.firms, today)
     log(f"[tonight] {len(raw)} points; GIBS NOAA-20 frames")
     snow_days = tonight_snow_days(src.gibs, today)

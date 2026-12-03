@@ -76,7 +76,15 @@ CHANCE_ATTEMPTS = 300
 CHANCE_DX, CHANCE_DY = 200, 150
 
 # --- Tonight ---------------------------------------------------------------------------------
-FIRE_SEASON = ((5, 1), (10, 31))  # current-year scars come from detections May 1 – Oct 31
+FIRE_SEASON = ((5, 1), (10, 31))  # Tonight's scars come from detections May 1 – Oct 31 of the scar year
+
+
+def scar_year(today) -> int:
+    """The fire season Tonight is about: this year's once it has begun (May 1), else last year's. So in January
+    2027 Tonight still shows the 2026 scars going under snow, not an empty 2027."""
+    return today.year if (today.month, today.day) >= FIRE_SEASON[0] else today.year - 1
+
+
 TONIGHT_CREDIT = "NASA FIRMS · NASA GIBS/VIIRS · Scholten et al. 2021"  # Tonight's scars are detection hulls, not NBAC
 LATE_HITS_DAYS = 14
 SNOW_NOW_DAYS = 3

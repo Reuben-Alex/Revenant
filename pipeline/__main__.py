@@ -14,7 +14,7 @@ from datetime import UTC, date, datetime
 from .build import BuildError, Sources, build_season, build_tonight, seasons_document
 from .keyframe import to_webp
 from .chance import ChanceUndefined
-from .config import REPLAY_YEARS, KeyMissing, firms_key
+from .config import REPLAY_YEARS, KeyMissing, firms_key, scar_year
 from .firms import Firms, FirmsError
 from .gibs import Gibs
 from .http import Client, HttpError
@@ -82,7 +82,7 @@ def cmd_tonight(today: date) -> int:
     publish_json(t.doc, PUBLIC_DATA / "tonight.json", "tonight")
     if webp is not None:
         publish_bytes(webp, PUBLIC_IMG / "viirs-latest.webp")
-    publish_bytes(mask_png(union_mask(t.all_scars)), PUBLIC_IMG / f"scars-{today.year}.png")
+    publish_bytes(mask_png(union_mask(t.all_scars)), PUBLIC_IMG / f"scars-{scar_year(today)}.png")
     used, limit = src.firms.budget()
     log(f"requests made: {client.requests_made}; FIRMS pages fetched: {src.firms.fetched}; "
         f"key status now {used} of {limit}")

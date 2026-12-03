@@ -82,7 +82,8 @@ jobs:
       - name: Commit Tonight's outputs if they changed
         id: commit
         run: |
-          year=$(date -u +%Y)
+          # The scar year, as pipeline/config.py scar_year: this year from May 1, else last year.
+          year=$(date -u +%Y); if [ "$(date -u +%m%d)" -lt 0501 ]; then year=$((year - 1)); fi
           files="public/data/tonight.json public/img/viirs-latest.webp public/img/scars-$year.png"
           git add -- $files
           if git diff --cached --quiet; then

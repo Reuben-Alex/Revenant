@@ -5,7 +5,7 @@ import * as copy from '../copy/phone';
 import { graveCallout, graveViews, tonightViews, type GraveView } from './derive';
 import { clamp, fmtIso, lat, lon } from './format';
 import { KEYFRAMES, MASK_CLASS, TONIGHT_FRAME } from './imagery';
-import { watchRank } from './tonight';
+import { tonightYear, watchRank } from './tonight';
 import type { SeasonKey, SeasonsFile, TonightFile } from './types';
 
 export type PhoneScene = 'tonight' | SeasonKey;
@@ -72,7 +72,7 @@ export function cropFor(points: { x: number; y: number }[], aspect = 350 / 250) 
 export function phoneView(data: SeasonsFile, t: TonightFile | null, scene: PhoneScene, pos: Pos | null, focus: string | null): PhoneView {
   const isT = scene === 'tonight' && t !== null;
   const key = (isT ? 'tonight' : scene === 'tonight' ? 's2024' : scene) as PhoneScene;
-  const year = isT ? Number(t!.pointsThrough.slice(0, 4)) : data.seasons[key as SeasonKey].year;
+  const year = isT ? tonightYear(t!) : data.seasons[key as SeasonKey].year;
   const views = isT ? tonightViews(t!) : graveViews(data.seasons[key as SeasonKey], 102);
   let listed: GraveView[];
   if (isT) {

@@ -6,7 +6,7 @@ import { FRAME_SATELLITE, KEYFRAMES, TONIGHT_FRAME, type Keyframe } from './imag
 import { displayState, since as sinceMelt, type DisplayState } from './state';
 import type { Grave, NewFire, SceneKey, SeasonData, SeasonsFile, TonightFile, TonightScar } from './types';
 import { SEASON_KEYS } from './types';
-import { tonightTab, watchRank } from './tonight';
+import { tonightTab, tonightYear, watchRank } from './tonight';
 
 export const W = 1060;
 export const H = 716;
@@ -51,7 +51,7 @@ export interface GraveView {
 }
 
 export const isTonight = (k: SceneKey) => k === 'tonight';
-export const sceneYear = (k: SceneKey, t: TonightFile | null) => (k === 'tonight' ? Number(t?.pointsThrough.slice(0, 4) ?? 2026) : Number(k.slice(1)));
+export const sceneYear = (k: SceneKey, t: TonightFile | null) => (k === 'tonight' ? (t ? tonightYear(t) : 2026) : Number(k.slice(1)));
 
 // --- graves -------------------------------------------------------------------------------------
 
