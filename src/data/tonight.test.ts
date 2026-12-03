@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import seasonsRaw from '../../public/data/seasons.json';
 import tonightRaw from '../../public/data/tonight.json';
-import { fmtDay } from './format';
+import { fmtDay, fmtIso } from './format';
 import { parseSeasons, parseTonight } from './load';
 import * as copy from '../copy/tonight';
 import { initialState, reducer } from '../scenes/useGraveyard';
@@ -51,7 +51,7 @@ describe('Published examples', () => {
     expect(w.window).toBe('Apr 14 – May 2, 2027');
     expect(w.month).toBe('April');
     const nights = Math.round((Date.UTC(2027, 2, 21) + 31 * 86400000 - Date.parse(T.asOf)) / 86400000);
-    expect(w.nights).toBe(`about ${nights} nights from Nov ${new Date(T.asOf).getUTCDate()} to ${fmtDay(31, 2027)}`);
+    expect(w.nights).toBe(`about ${nights} nights from ${fmtIso(T.asOf.slice(0, 10))} to ${fmtDay(31, 2027)}`);
   });
 
   it('the Gravekeeper counts the still-warm scars, or says the data is stale', () => {
@@ -61,12 +61,12 @@ describe('Published examples', () => {
     expect(fresh).toBe(copy.keeper.line(2026, warm, 'April'));
     expect(fresh).toMatch(/^Tonight I bury the fires of 2026\. \w[\w-]* of them (was|were) (still )?warm in the last two weeks\.\n.*I will watch in April/);
     const stale = tonightLine(DATA.seasons, T, Date.parse(T.asOf) + 3 * 24 * H + H);
-    expect(stale).toBe(`I have heard nothing new for three days.\nWhat you see is from Nov ${T.pointsThrough.slice(8).replace(/^0/, '')}.`);
+    expect(stale).toBe(`I have heard nothing new for three days.\nWhat you see is from ${fmtIso(T.pointsThrough)}.`);
   });
 
   it('the footer stamps the data and says when it is stale', () => {
     const f = tonightFooter(DATA.seasons, T, Date.parse(T.asOf) + 72 * H);
-    expect(f.asOf).toMatch(/^Data as of Nov \d+, 2026, \d\d:\d\d UTC$/);
+    expect(f.asOf).toMatch(new RegExp(`^Data as of ${fmtIso(T.asOf.slice(0, 10))}, ${T.asOf.slice(0, 4)}, \\d\\d:\\d\\d UTC$`));
     expect(f.stale).toBe('Not updated for 3 days');
     expect(tonightFooter(DATA.seasons, T, Date.parse(T.asOf) + H).stale).toBeNull();
     expect(f.snapshot).toContain('snow, last 3 days');
